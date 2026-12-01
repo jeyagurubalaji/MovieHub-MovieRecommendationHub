@@ -5,11 +5,13 @@ import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { apiMetricsMiddleware } from './middleware/metrics.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { ensureDatabaseConnected } from './server.js';
+import { ensureDatabaseConnected } from './config/db.js';
 import healthRoutes from './routes/health.routes.js';
 import apiRoutes from './routes/index.js';
 
 const app = express();
+
+app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(
