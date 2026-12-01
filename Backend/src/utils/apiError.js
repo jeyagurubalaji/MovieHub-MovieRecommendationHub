@@ -1,0 +1,10 @@
+export class ApiError extends Error {
+  constructor(message, status = 500, details = null) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export const asyncHandler = (fn) => (req, res, next) =>
+  Promise.resolve(fn(req, res, next)).catch(next);
