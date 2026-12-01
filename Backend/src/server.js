@@ -1,15 +1,6 @@
 import app from './app.js';
 import { env } from './config/env.js';
-import { connectDatabase } from './config/db.js';
-
-let dbConnected = false;
-
-export async function ensureDatabaseConnected() {
-  if (!dbConnected) {
-    await connectDatabase();
-    dbConnected = true;
-  }
-}
+import { ensureDatabaseConnected } from './config/db.js';
 
 if (!process.env.VERCEL) {
   ensureDatabaseConnected()
