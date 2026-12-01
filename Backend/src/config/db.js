@@ -1,8 +1,21 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
+let isConnected = false;
+
 export async function connectDatabase() {
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(env.mongoUri);
-  console.log('[DB] Connected to MongoDB');
+  if (isConnected || mongoose.connection.readyState === 1) {
+    isConnected = true;
+    return mongoose.connection;
+  }
+
+  await mongoose.connect(env.mongodbUri);
+  isConnected = true;
+  return mongoose.connection;
+}
+
+export async function ensureDatabaseConnected() {
+  if (!isConnected && mongoose.connection.readyState !== 1) {
+    await connectDatabase();
+  }
 }
