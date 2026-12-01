@@ -2,12 +2,27 @@ import { Router } from 'express';
 
 const router = Router();
 
-router.get('/health', (_req, res) => {
+const healthHandler = (_req, res) => {
   res.json({ status: 'UP', service: 'MovieTime-Backend' });
-});
+};
 
-router.get('/actuator/health', (_req, res) => {
+const actuatorHandler = (_req, res) => {
   res.json({ status: 'UP' });
+};
+
+router.get('/health', healthHandler);
+router.get('/api/health', healthHandler);
+router.get('/actuator/health', actuatorHandler);
+
+router.use((req, res, next) => {
+  const target = req.originalUrl || req.url || '';
+  if (target === '/health' || target.startsWith('/health?') || target === '/api/health') {
+    return healthHandler(req, res);
+  }
+  if (target === '/actuator/health' || target.startsWith('/actuator/health?')) {
+    return actuatorHandler(req, res);
+  }
+  return next();
 });
 
 export default router;
