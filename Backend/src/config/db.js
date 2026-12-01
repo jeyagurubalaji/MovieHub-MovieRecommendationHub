@@ -9,7 +9,11 @@ export async function connectDatabase() {
     return mongoose.connection;
   }
 
-  await mongoose.connect(env.mongodbUri);
+  if (!env.mongoUri) {
+    throw new Error('MongoDB connection URI (mongoUri / MONGODB_URI) is missing');
+  }
+
+  await mongoose.connect(env.mongoUri);
   isConnected = true;
   return mongoose.connection;
 }
