@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { apiMetricsMiddleware } from './middleware/metrics.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { ensureDatabaseConnected } from './server.js';
 import healthRoutes from './routes/health.routes.js';
 import apiRoutes from './routes/index.js';
 
@@ -33,6 +34,17 @@ app.use(
     legacyHeaders: false,
   })
 );
+
+app.use(async (_req, _res, next) => {
+  try {
+    if (process.env.VERCEL) {
+      await ensureDatabaseConnected();
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 app.use('/', healthRoutes);
 app.use('/api', apiRoutes);
