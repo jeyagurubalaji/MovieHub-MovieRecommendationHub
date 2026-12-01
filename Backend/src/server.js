@@ -2,14 +2,26 @@ import app from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase } from './config/db.js';
 
-async function bootstrap() {
-  await connectDatabase();
-  app.listen(env.port, () => {
-    console.log(`[MovieTime-Backend] Express server running on http://localhost:${env.port}`);
-  });
+let dbConnected = false;
+
+export async function ensureDatabaseConnected() {
+  if (!dbConnected) {
+    await connectDatabase();
+    dbConnected = true;
+  }
 }
 
-bootstrap().catch((err) => {
-  console.error('[MovieTime-Backend] Failed to start server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  ensureDatabaseConnected()
+    .then(() => {
+      app.listen(env.port, () => {
+        console.log(`[MovieTime-Backend] Express server running on http://localhost:${env.port}`);
+      });
+    })
+    .catch((err) => {
+      console.error('[MovieTime-Backend] Failed to start server:', err);
+      process.exit(1);
+    });
+}
+
+export default app;
