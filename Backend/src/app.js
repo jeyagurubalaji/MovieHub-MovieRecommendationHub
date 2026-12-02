@@ -13,6 +13,22 @@ const app = express();
 
 app.set('trust proxy', 1);
 
+app.use((req, _res, next) => {
+  if (req.url === '/src/server.js' || req.url.startsWith('/src/server.js?')) {
+    req.url = req.url.replace('/src/server.js', '/');
+  } else if (req.url.startsWith('/src/server.js/')) {
+    req.url = req.url.slice('/src/server.js'.length);
+  }
+
+  if (req.originalUrl === '/src/server.js' || req.originalUrl.startsWith('/src/server.js?')) {
+    req.originalUrl = req.originalUrl.replace('/src/server.js', '/');
+  } else if (req.originalUrl.startsWith('/src/server.js/')) {
+    req.originalUrl = req.originalUrl.slice('/src/server.js'.length);
+  }
+
+  next();
+});
+
 app.use(helmet());
 app.use(
   cors({
