@@ -1,11 +1,10 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
-let isConnected = false;
+let cachedPromise = null;
 
 export async function connectDatabase() {
-  if (isConnected || mongoose.connection.readyState === 1) {
-    isConnected = true;
+  if (mongoose.connection.readyState === 1) {
     return mongoose.connection;
   }
 
@@ -13,13 +12,26 @@ export async function connectDatabase() {
     throw new Error('MongoDB connection URI (mongoUri / MONGODB_URI) is missing');
   }
 
-  await mongoose.connect(env.mongoUri);
-  isConnected = true;
+  if (!cachedPromise) {
+    cachedPromise = mongoose
+      .connect(env.mongoUri, {
+        serverSelectionTimeoutMS: 8000,
+        connectTimeoutMS: 8000,
+        socketTimeoutMS: 20000,
+        maxPoolSize: 5,
+      })
+      .catch((err) => {
+        cachedPromise = null;
+        throw err;
+      });
+  }
+
+  await cachedPromise;
   return mongoose.connection;
 }
 
 export async function ensureDatabaseConnected() {
-  if (!isConnected && mongoose.connection.readyState !== 1) {
+  if (mongoose.connection.readyState !== 1) {
     await connectDatabase();
   }
 }
