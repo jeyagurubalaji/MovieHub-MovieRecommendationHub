@@ -13,6 +13,17 @@ const app = express();
 
 app.set('trust proxy', 1);
 
+app.use((req, _res, next) => {
+  if (req.query && typeof req.query.__path === 'string') {
+    const cleanPath = '/' + req.query.__path.replace(/^\/+/, '');
+    const params = new URLSearchParams(req.query);
+    params.delete('__path');
+    const qs = params.toString();
+    req.url = qs ? `${cleanPath}?${qs}` : cleanPath;
+  }
+  next();
+});
+
 app.use(helmet());
 app.use(
   cors({
@@ -51,11 +62,12 @@ app.use(async (_req, _res, next) => {
 app.use('/', healthRoutes);
 app.use('/api', apiRoutes);
 
-app.use((_req, res) => {
+app.use((req, res) => {
   res.status(404).json({
     timestamp: new Date().toISOString(),
     status: 404,
     message: 'Endpoint not found',
+    path: req.originalUrl,
   });
 });
 
