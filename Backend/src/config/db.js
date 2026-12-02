@@ -15,9 +15,10 @@ export async function connectDatabase() {
   if (!cachedPromise) {
     cachedPromise = mongoose
       .connect(env.mongoUri, {
-        serverSelectionTimeoutMS: 8000,
-        connectTimeoutMS: 8000,
-        socketTimeoutMS: 20000,
+        tls: true,
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+        socketTimeoutMS: 15000,
         maxPoolSize: 5,
       })
       .catch((err) => {
