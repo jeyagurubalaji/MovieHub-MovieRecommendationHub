@@ -1,6 +1,6 @@
-# 🎬 MovieTime — AI Movie Recommendation Hub
+# 🎬 MovieHub — AI Movie Recommendation Hub
 
-MovieTime is a full-stack AI-powered movie discovery platform for exploring movies and TV series, getting personalized recommendations, and interacting with an AI movie assistant.
+MovieHub is a full-stack AI-powered movie discovery platform for exploring movies and TV series, getting personalized recommendations, and interacting with an AI movie assistant.
 
 ## 🚀 Features
 
