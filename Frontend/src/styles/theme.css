@@ -445,11 +445,11 @@ button {
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 18px; /* Proper space between Language, Theme Toggle, and Profile */
+  gap: 18px;
 }
 
 .theme-toggle-btn {
-  margin: 0 4px; /* Extra breathing space around the theme toggle */
+  margin: 0 4px;
   flex-shrink: 0;
 }
 
@@ -797,4 +797,31 @@ html[data-font-scale="x-large"] { font-size: 20px; }
     transform: none !important;
     z-index: 999 !important;
   }
+}
+
+/* ---------- Translation / Indic script layout safety ---------- */
+.navbar-links a,
+.btn,
+.icon-btn {
+  white-space: nowrap;
+}
+
+.hero-title.display {
+  line-height: 1.22;
+}
+
+html[lang="kn"] .display,
+html[lang="hi"] .display,
+html[lang="ta"] .display,
+html[lang="te"] .display,
+html[lang="ml"] .display {
+  line-height: 1.28;
+}
+
+html[lang="kn"] body,
+html[lang="hi"] body,
+html[lang="ta"] body,
+html[lang="te"] body,
+html[lang="ml"] body {
+  line-height: 1.55;
 }
