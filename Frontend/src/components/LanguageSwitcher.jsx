@@ -1,27 +1,89 @@
+import { useEffect } from 'react'
 import { useAccessibility } from '../context/AccessibilityContext.jsx'
 import { LANGUAGES } from '../data/languages'
 
+const SCRIPT_ID = 'google-translate-script'
+
+function clearGoogleTranslateCookies() {
+  document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
+  document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname};`
+}
+
+function setGoogleTranslateCookies(code) {
+  const cookieVal = `/en/${code}`
+  document.cookie = `googtrans=${cookieVal}; path=/;`
+  document.cookie = `googtrans=${cookieVal}; path=/; domain=${window.location.hostname};`
+}
+
+function applyLanguageInWidget(code) {
+  const googleSelect = document.querySelector('#google_translate_element select')
+  if (googleSelect) {
+    googleSelect.value = code
+    googleSelect.dispatchEvent(new Event('change'))
+    return true
+  }
+  return false
+}
+
+function loadGoogleTranslateAndApply(code) {
+  setGoogleTranslateCookies(code)
+
+  if (applyLanguageInWidget(code)) {
+    return
+  }
+
+  window.googleTranslateElementInit = () => {
+    if (window.google?.translate?.TranslateElement) {
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          autoDisplay: false,
+        },
+        'google_translate_element'
+      )
+      setTimeout(() => {
+        if (!applyLanguageInWidget(code)) {
+          window.location.reload()
+        }
+      }, 150)
+    }
+  }
+
+  const existingScript = document.getElementById(SCRIPT_ID)
+  if (!existingScript) {
+    const script = document.createElement('script')
+    script.id = SCRIPT_ID
+    script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+    script.async = true
+    script.onerror = () => {
+      window.location.reload()
+    }
+    document.body.appendChild(script)
+  }
+}
+
 export default function LanguageSwitcher() {
   const { language, setLanguage } = useAccessibility()
+
+  useEffect(() => {
+    if (language && language !== 'en') {
+      loadGoogleTranslateAndApply(language)
+    }
+  }, [])
 
   const handleChange = (e) => {
     const code = e.target.value
     setLanguage(code)
 
-    // Set Google's translation cookie for the current and root domain
-    const cookieVal = `/en/${code}`
-    document.cookie = `googtrans=${cookieVal}; path=/;`
-    document.cookie = `googtrans=${cookieVal}; path=/; domain=${window.location.hostname};`
-
-    // Trigger the native Google Translate select element if available
-    const googleSelect = document.querySelector('#google_translate_element select')
-    if (googleSelect) {
-      googleSelect.value = code
-      googleSelect.dispatchEvent(new Event('change'))
-    } else {
-      // Fallback reload if the widget hasn't rendered yet
-      window.location.reload()
+    if (code === 'en') {
+      clearGoogleTranslateCookies()
+      if (document.getElementById(SCRIPT_ID)) {
+        window.location.reload()
+      }
+      return
     }
+
+    loadGoogleTranslateAndApply(code)
   }
 
   return (
@@ -37,7 +99,7 @@ export default function LanguageSwitcher() {
         borderRadius: 'var(--radius-sm)',
         padding: '0 8px',
         fontSize: 13,
-        background: 'var(--surface)'
+        background: 'var(--surface)',
       }}
     >
       {LANGUAGES.map((l) => (
