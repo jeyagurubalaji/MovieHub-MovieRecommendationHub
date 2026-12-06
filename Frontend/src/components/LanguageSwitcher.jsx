@@ -6,17 +6,13 @@ const SCRIPT_ID = 'google-translate-script'
 
 function clearGoogleTranslateCookies() {
   document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-  if (window.location.hostname.includes('.')) {
-    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname};`
-  }
+  document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${window.location.hostname};`
 }
 
 function setGoogleTranslateCookies(code) {
   const cookieVal = `/en/${code}`
   document.cookie = `googtrans=${cookieVal}; path=/;`
-  if (window.location.hostname.includes('.')) {
-    document.cookie = `googtrans=${cookieVal}; path=/; domain=${window.location.hostname};`
-  }
+  document.cookie = `googtrans=${cookieVal}; path=/; domain=${window.location.hostname};`
 }
 
 function applyLanguageInWidget(code) {
