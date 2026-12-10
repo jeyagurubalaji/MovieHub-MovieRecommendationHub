@@ -52,14 +52,6 @@ export default function App() {
 
           {/* --- PROTECTED APP ROUTES --- */}
           <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            }
-          />
-          <Route
             path="/library"
             element={
               <ProtectedRoute>
@@ -77,6 +69,7 @@ export default function App() {
           />
 
           {/* --- PUBLIC APP ROUTES --- */}
+          <Route path="/" element={<Home />} />
           <Route path="/search" element={<Search />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/movie/:id" element={<MovieDetails />} />
