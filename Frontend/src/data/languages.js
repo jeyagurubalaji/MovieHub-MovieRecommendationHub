@@ -37,7 +37,7 @@ export const LANGUAGES = [
   { code: 'da', name: 'Danish (Dansk)' },
   { code: 'fi', name: 'Finnish (Suomi)' },
   { code: 'el', name: 'Greek (Ελληνικά)' },
-  { code: 'he', name: 'Hebrew (עברית)' },
+  { code: 'iw', name: 'Hebrew (עברית)' },
   { code: 'fa', name: 'Persian (فارسی)' },
   { code: 'uk', name: 'Ukrainian (Українська)' },
   { code: 'cs', name: 'Czech (Čeština)' },
