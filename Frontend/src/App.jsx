@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import Navbar from './components/Navbar.jsx'
 import NllbTranslate, { restoreNllbTranslateLanguage } from './components/NllbTranslate.jsx'
@@ -44,7 +44,13 @@ export default function App() {
 
       <main id="main-content">
         <Routes>
-          {/* --- PUBLIC APP ROUTES --- */}
+          {/* --- AUTH ROUTES --- */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+
+          {/* --- PROTECTED APP ROUTES --- */}
           <Route
             path="/"
             element={
@@ -53,20 +59,6 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/movie/:id" element={<MovieDetails />} />
-          <Route path="/person/:id" element={<PersonDetails />} />
-          <Route path="/mood" element={<Mood />} />
-          <Route path="/leaderboard" element={<Leaderboard />} />
-          <Route path="/collections" element={<Collections />} />
-          <Route path="/calendar" element={<ReleaseCalendar />} />
-          <Route path="/u/:userId" element={<PublicProfile />} />
-
           <Route
             path="/library"
             element={
@@ -83,6 +75,20 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
+          {/* --- PUBLIC APP ROUTES --- */}
+          <Route path="/search" element={<Search />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/movie/:id" element={<MovieDetails />} />
+          <Route path="/person/:id" element={<PersonDetails />} />
+          <Route path="/mood" element={<Mood />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/collections" element={<Collections />} />
+          <Route path="/calendar" element={<ReleaseCalendar />} />
+          <Route path="/u/:userId" element={<PublicProfile />} />
+
+          {/* --- FALLBACK --- */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
